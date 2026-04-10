@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тест: Какой ты поколенческий мем?</title>
+    <style>
+        :root {
+            --primary-color: #f400a1;
+            --bg-color: #ffffff;
+            --text-color: #333;
+            --transition-speed: 0.4s;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f9f9f9;
+            color: var(--text-color);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .quiz-container {
+            width: 100%;
+            max-width: 700px;
+            background: var(--bg-color);
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress-wrapper {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 6px;
+            background: #eee;
+        }
+
+        #progress-bar {
+            height: 100%;
+            width: 0%;
+            background: var(--primary-color);
+            transition: width 0.3s ease;
+        }
+
+        .fade {
+            animation: fadeIn var(--transition-speed) forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-out {
+            animation: fadeOut var(--transition-speed) forwards;
+        }
+
+        @keyframes fadeOut {
+            from { opacity: 1; transform: translateY(0); }
+            to { opacity: 0; transform: translateY(-10px); }
+        }
+
+        h1 {
+            color: var(--primary-color);
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+
+        .generation-label {
+            display: block;
+            font-size: 1.8rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+        }
+
+        .question-text {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            padding: 15px 20px;
+            border: 2px solid #eee;
+            border-radius: 8px;
+            background: none;
+            cursor: pointer;
+            text-align: left;
+            font-size: 1rem;
+            transition: all 0.2s ease;
+        }
+
+        .option-btn:hover {
+            border-color: var(--primary-color);
+            background-color: rgba(244, 0, 161, 0.05);
+        }
+
+        #result-container {
+            display: none;
+            text-align: center;
+        }
+
+        .result-image-wrapper {
+            width: 100%;
+            height: 400px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #f0f0f0;
+            border-radius: 8px;
+        }
+
+        .result-image-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .result-text {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .restart-btn {
+            margin-top: 30px;
+            padding: 12px 25px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container">
+    <div class="progress-wrapper">
+        <div id="progress-bar"></div>
+    </div>
+
+    <div id="quiz-content">
+        <h1>Тест: Какой ты поколенческий мем?</h1>
+        <div id="question-area" class="fade">
+            <div class="question-text" id="question-text">Загрузка...</div>
+            <div class="options-list" id="options-list"></div>
+        </div>
+    </div>
+
+    <div id="result-container" class="fade">
+        <h1>Твой результат:</h1>
+        <div id="gen-title" class="generation-label"></div>
+        <div class="result-image-wrapper">
+            <img id="result-img" src="" alt="Результат">
+        </div>
+        <div id="result-desc" class="result-text"></div>
+        <button class="restart-btn" onclick="location.reload()">Пройти еще раз</button>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        {
+            q: "Как ты предпочитаешь общаться по работе?",
+            options: [
+                { text: "Позвоню по телефону, так быстрее", type: "A" },
+                { text: "Напишу письмо или сообщение в мессенджер", type: "B" },
+                { text: "Кружочек в ТГ или просто проигнорирую", type: "C" }
+            ]
+        },
+        {
+            q: "Твой идеальный вечер пятницы — это...",
+            options: [
+                { text: "Дача, баня, спокойствие", type: "A" },
+                { text: "Сериал и доставка еды", type: "B" },
+                { text: "Вечеринка или что-то спонтанное", type: "C" }
+            ]
+        },
+        {
+            q: "Что ты скажешь, если увидишь странный тренд в соцсетях?",
+            options: [
+                { text: "В наше время такого не было", type: "A" },
+                { text: "Опять они за свое... пойду погуглю, что это", type: "B" },
+                { text: "Жиза, уже снимаю рилс под этот звук", type: "C" }
+            ]
+        },
+        {
+            q: "Как ты относишься к голосовым сообщениям?",
+            options: [
+                { text: "Это удобно, можно долго рассказывать", type: "A" },
+                { text: "Слушаю только на 2х скорости", type: "B" },
+                { text: "Обожаю, общаюсь только ими", type: "C" }
+            ]
+        },
+        {
+            q: "Где ты ищешь информацию чаще всего?",
+            options: [
+                { text: "В телевизоре или у знакомых", type: "A" },
+                { text: "В поисковике (Google/Yandex)", type: "B" },
+                { text: "В Чат ГПТ", type: "C" }
+            ]
+        },
+        {
+            q: "Твой главный страх:",
+            options: [
+                { text: "Потерять стабильность", type: "A" },
+                { text: "Выгорание и бесконечные созвоны", type: "B" },
+                { text: "Остаться без интернета на час", type: "C" }
+            ]
+        }
+    ];
+
+    const genNames = {
+        A: "Ты — Бумер!",
+        B: "Ты — Миллениал!",
+        C: "Ты — Зумер!"
+    };
+
+    const resultsData = {
+        A: [
+            {src: 'img/1.jpg', text: 'так держать, ты стабилен'},
+            {src: 'img/2.jpg', text: 'кажется, что у тебя игривое настроение'},
+            {src: 'img/3.jpg', text: 'Дэээм, тебе срочно нужны выходные'}
+        ],
+        B: [
+            {src: 'img/4.jpg', text: 'мы все поняли....'},
+            {src: 'img/5.jpg', text: 'давай, еще 1 созвон и домой'},
+            {src: 'img/6.jpg', text: '....'}
+        ],
+        C: [
+            {src: 'img/7.jpg', text: 'мы поняли'},
+            {src: 'img/8.jpg', text: 'остались силы?'},
+            {src: 'img/9.jpg', text: 'ОКАК...'}
+        ]
+    };
+
+    let currentStep = 0;
+    let answers = [];
+
+    function showQuestion() {
+        const percent = (currentStep / questions.length) * 100;
+        document.getElementById('progress-bar').style.width = percent + '%';
+        const qData = questions[currentStep];
+        document.getElementById('question-text').innerText = qData.q;
+        const list = document.getElementById('options-list');
+        list.innerHTML = '';
+        qData.options.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerText = opt.text;
+            btn.onclick = () => nextStep(opt.type);
+            list.appendChild(btn);
+        });
+    }
+
+    function nextStep(type) {
+        answers.push(type);
+        const area = document.getElementById('question-area');
+        area.classList.remove('fade');
+        area.classList.add('fade-out');
+        setTimeout(() => {
+            currentStep++;
+            if (currentStep < questions.length) {
+                showQuestion();
+                area.classList.remove('fade-out');
+                void area.offsetWidth;
+                area.classList.add('fade');
+            } else {
+                showResult();
+            }
+        }, 400);
+    }
+
+    function showResult() {
+        document.getElementById('progress-bar').style.width = '100%';
+        document.getElementById('quiz-content').style.display = 'none';
+        document.getElementById('result-container').style.display = 'block';
+        const counts = answers.reduce((acc, val) => { acc[val] = (acc[val] || 0) + 1; return acc; }, {});
+        let winner = 'A';
+        const maxScore = Math.max(counts.A || 0, counts.B || 0, counts.C || 0);
+        const winners = Object.keys(counts).filter(key => counts[key] === maxScore);
+        if (winners.length > 1) {
+            winner = winners.includes(answers[1]) ? answers[1] : (winners.includes(answers[0]) ? answers[0] : winners[0]);
+        } else {
+            winner = winners[0];
+        }
+        const categoryResults = resultsData[winner];
+        const finalResult = categoryResults[Math.floor(Math.random() * categoryResults.length)];
+        document.getElementById('gen-title').innerText = genNames[winner];
+        document.getElementById('result-img').src = finalResult.src;
+        document.getElementById('result-desc').innerText = finalResult.text;
+    }
+
+    showQuestion();
+</script>
+</body>
+</html>
